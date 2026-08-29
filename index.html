@@ -7,7 +7,7 @@
   <meta name="description" content="A private, browser-based vocal warm-up, pitch and song practice tool.">
   <title>Vocal Practice Lab</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <header class="topbar">
@@ -147,6 +147,6 @@
     <form method="dialog" class="dialog-card"><div><p class="eyebrow">VOICE PROFILE</p><h2>Your comfortable range</h2><p>Use notes you can sing cleanly today, without reaching.</p></div><label>Voice type<select id="voiceType"><option>Baritone</option><option>Bass</option><option>Tenor</option><option>Alto</option><option>Mezzo-soprano</option><option>Soprano</option><option>Not sure</option></select></label><div class="two-cols"><label>Lowest comfortable<select id="rangeLow"></select></label><label>Highest comfortable<select id="rangeHigh"></select></label></div><div class="button-row"><button value="cancel" class="secondary">Cancel</button><button value="default" class="primary" id="saveProfile">Save profile</button></div></form>
   </dialog>
   <audio id="songAudio" hidden></audio>
-  <script src="app.js"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
