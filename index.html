@@ -97,12 +97,14 @@
         <h2 id="warmupTitle">Lip trill</h2>
         <p id="warmupInstructions"></p>
         <div class="pattern-notes" id="patternNotes"></div>
-        <div class="player-settings">
-          <label>Starting note<select id="warmupRoot"></select></label>
+        <div class="player-settings range-settings">
+          <label>Start from<select id="warmupLow"></select></label>
+          <label>Climb to<select id="warmupHigh"></select></label>
           <label>Tempo<input id="warmupTempo" type="number" min="50" max="140" value="80"><span>BPM</span></label>
         </div>
+        <div class="warmup-journey" id="warmupJourney"><span>Ready at</span><strong id="currentWarmupKey">E3</strong><small>Each pattern rises by one half step, with one breath beat between patterns.</small></div>
         <div class="timer" id="warmupTimer">00:00</div>
-        <div class="button-row"><button class="primary" id="playPattern">Hear pattern</button><button class="secondary" id="startWarmup">Start practice</button></div>
+        <div class="button-row"><button class="primary" id="playPattern">Preview pattern</button><button class="secondary" id="startWarmup">Start up &amp; down</button></div>
         <div class="rating hidden" id="warmupRating"><p>How did that feel?</p><div><button data-rating="comfortable">Comfortable</button><button data-rating="easy">Too easy</button><button data-rating="strained">Strained</button></div></div>
         <p class="safety-note">Stop if you feel pain, burning or persistent strain. Comfortable effort beats pushing for a high note.</p>
       </article>
