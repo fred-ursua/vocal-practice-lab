@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d16">
+  <meta name="description" content="A private, browser-based vocal warm-up, pitch and song practice tool.">
+  <title>Vocal Practice Lab</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Vocal Practice Lab home">
+      <span class="brand-mark">V</span>
+      <span><small>VOCAL</small>Practice Lab</span>
+    </a>
+    <div class="session-pill"><span id="todayMinutes">0</span> min today</div>
+  </header>
+
+  <nav class="nav" aria-label="Main navigation">
+    <button class="nav-button active" data-view="home">Home</button>
+    <button class="nav-button" data-view="pitch">Live pitch</button>
+    <button class="nav-button" data-view="warmups">Warm-ups</button>
+    <button class="nav-button" data-view="songs">Songs</button>
+    <button class="nav-button" data-view="progress">Progress</button>
+  </nav>
+
+  <main id="app" tabindex="-1"></main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <template id="homeTemplate">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">YOUR DAILY VOICE ROOM</p>
+        <h1>Warm up. Find the note.<br><span>Own the song.</span></h1>
+        <p class="lede">A focused practice space for range, pitch control and difficult song sections. Your recordings and practice data stay on this device.</p>
+        <div class="hero-actions">
+          <button class="primary" data-go="warmups">Start warm-up</button>
+          <button class="secondary" data-go="pitch">Check my pitch</button>
+        </div>
+      </div>
+      <div class="voice-card">
+        <p class="eyebrow">VOICE PROFILE</p>
+        <h2 id="profileType">Baritone</h2>
+        <div class="range-line"><strong id="profileLow">E2</strong><span><i></i></span><strong id="profileHigh">E4</strong></div>
+        <p>Current comfortable range</p>
+        <button class="text-button" id="editProfile">Edit profile</button>
+      </div>
+    </section>
+    <section class="section-block">
+      <div class="section-heading"><div><p class="eyebrow">TODAY</p><h2>Choose your focus</h2></div></div>
+      <div class="focus-grid">
+        <button class="focus-card mint" data-go="pitch"><span class="card-icon">♩</span><h3>Pitch check</h3><p>See your note and how close you are in real time.</p><b>Open tuner →</b></button>
+        <button class="focus-card blue" data-go="warmups"><span class="card-icon">≈</span><h3>Guided warm-up</h3><p>Reference tones shaped around your comfortable range.</p><b>Start routine →</b></button>
+        <button class="focus-card amber" data-go="songs"><span class="card-icon">▶</span><h3>Song sections</h3><p>Loop a hard phrase and slow it down without guessing.</p><b>Load a song →</b></button>
+      </div>
+    </section>
+    <section class="stats-grid">
+      <article><span>Today</span><strong id="statMinutes">0 min</strong></article>
+      <article><span>Sessions</span><strong id="statSessions">0</strong></article>
+      <article><span>Comfortable range</span><strong id="statRange">E2–E4</strong></article>
+    </section>
+  </template>
+
+  <template id="pitchTemplate">
+    <section class="page-heading"><div><p class="eyebrow">LIVE PITCH</p><h1>See what your voice is doing</h1><p>Sing a steady “ah” or hum. The centre means you are in tune.</p></div></section>
+    <section class="tuner-layout">
+      <article class="panel tuner-panel">
+        <div class="tuner-status" id="micStatus">Microphone is off</div>
+        <div class="note-readout"><span id="detectedNote">—</span><small id="detectedOctave"></small></div>
+        <div class="frequency" id="frequencyReadout">Start the microphone, then sing</div>
+        <div class="cent-labels"><span>♭ flat</span><span>in tune</span><span>sharp ♯</span></div>
+        <div class="tuner-meter"><div class="tuner-safe"></div><div class="tuner-centre"></div><div class="tuner-needle" id="tunerNeedle"></div></div>
+        <div class="cent-value" id="centReadout">— cents</div>
+        <button class="primary large" id="toggleMic">Start microphone</button>
+        <p class="privacy-note">Audio is analysed live in your browser. It is not recorded or uploaded.</p>
+      </article>
+      <aside class="panel controls-panel">
+        <p class="eyebrow">TARGET NOTE</p>
+        <h2>Pitch trainer</h2>
+        <label>Note<select id="targetNote"></select></label>
+        <button class="secondary full" id="playTarget">Hear reference tone</button>
+        <div class="target-result" id="targetResult"><strong>Choose a note</strong><span>Listen, then match it.</span></div>
+        <hr>
+        <p class="tip"><strong>Tip:</strong> Use headphones so the reference tone does not confuse the microphone.</p>
+      </aside>
+    </section>
+  </template>
+
+  <template id="warmupsTemplate">
+    <section class="page-heading"><div><p class="eyebrow">GUIDED WARM-UPS</p><h1>Build the voice gradually</h1><p>Choose an exercise, hear the pattern, then copy it without forcing volume or range.</p></div></section>
+    <section class="practice-layout">
+      <div class="exercise-list" id="exerciseList"></div>
+      <article class="panel exercise-player">
+        <p class="eyebrow">CURRENT EXERCISE</p>
+        <h2 id="warmupTitle">Lip trill</h2>
+        <p id="warmupInstructions"></p>
+        <div class="pattern-notes" id="patternNotes"></div>
+        <div class="player-settings">
+          <label>Starting note<select id="warmupRoot"></select></label>
+          <label>Tempo<input id="warmupTempo" type="number" min="50" max="140" value="80"><span>BPM</span></label>
+        </div>
+        <div class="timer" id="warmupTimer">00:00</div>
+        <div class="button-row"><button class="primary" id="playPattern">Hear pattern</button><button class="secondary" id="startWarmup">Start practice</button></div>
+        <div class="rating hidden" id="warmupRating"><p>How did that feel?</p><div><button data-rating="comfortable">Comfortable</button><button data-rating="easy">Too easy</button><button data-rating="strained">Strained</button></div></div>
+        <p class="safety-note">Stop if you feel pain, burning or persistent strain. Comfortable effort beats pushing for a high note.</p>
+      </article>
+    </section>
+  </template>
+
+  <template id="songsTemplate">
+    <section class="page-heading"><div><p class="eyebrow">SONG PRACTICE</p><h1>Work the difficult phrase</h1><p>Load an audio file, select a section, slow it down and loop it.</p></div></section>
+    <section class="song-layout">
+      <article class="panel">
+        <div class="upload-zone" id="uploadZone"><strong>Drop a song here</strong><span>or choose an MP3, WAV, M4A or AAC from this device</span><button class="secondary" id="chooseSong">Choose audio</button><input id="songFile" type="file" accept="audio/*" hidden></div>
+        <div class="song-workspace hidden" id="songWorkspace">
+          <div class="song-title-row"><div><p class="eyebrow">NOW PRACTISING</p><h2 id="songName"></h2></div><button class="text-button" id="changeSong">Change song</button></div>
+          <canvas id="waveform" height="180" aria-label="Song waveform and selected loop"></canvas>
+          <div class="timeline"><span id="currentTime">0:00</span><span id="totalTime">0:00</span></div>
+          <div class="loop-controls"><label>Loop starts<input id="loopStart" type="number" min="0" step="0.1" value="0"><span>sec</span></label><label>Loop ends<input id="loopEnd" type="number" min="0" step="0.1" value="0"><span>sec</span></label><button class="secondary" id="usePlayheadStart">Set start here</button><button class="secondary" id="usePlayheadEnd">Set end here</button></div>
+          <div class="transport"><button class="primary" id="playSong">Play loop</button><button class="secondary" id="stopSong">Stop</button><label class="loop-toggle"><input id="loopEnabled" type="checkbox" checked> Loop section</label></div>
+          <div class="speed-control"><div><label for="songSpeed">Playback speed</label><small>30–100%</small></div><button id="speedDown" aria-label="Decrease speed">−</button><input id="songSpeed" type="number" min="30" max="100" step="1" value="100"><span>%</span><button id="speedUp" aria-label="Increase speed">+</button></div>
+        </div>
+      </article>
+      <aside class="panel song-notes">
+        <p class="eyebrow">PRACTICE NOTES</p><h2>Save the setup</h2>
+        <label>Song key<input id="songKey" placeholder="e.g. E major"></label>
+        <div class="two-cols"><label>Lowest note<input id="songLow" placeholder="e.g. B2"></label><label>Highest note<input id="songHigh" placeholder="e.g. F#4"></label></div>
+        <label>What needs work?<textarea id="songNotes" rows="6" placeholder="Breath before chorus, lighter onset on the high note…"></textarea></label>
+        <button class="primary full" id="saveSongPractice">Save practice setup</button>
+        <p class="privacy-note">The audio file stays on your device and is not stored after the page closes. Your loop settings and notes are saved locally.</p>
+      </aside>
+    </section>
+  </template>
+
+  <template id="progressTemplate">
+    <section class="page-heading"><div><p class="eyebrow">PROGRESS</p><h1>Notice what is becoming easier</h1><p>Track comfortable singing, not just the highest note reached.</p></div><button class="secondary" id="logSession">Log practice</button></section>
+    <section class="stats-grid large-stats"><article><span>Total practice</span><strong id="totalPractice">0 min</strong></article><article><span>Sessions</span><strong id="totalSessions">0</strong></article><article><span>Comfortable range</span><strong id="progressRange">E2–E4</strong></article></section>
+    <section class="panel history-panel"><div class="section-heading"><div><p class="eyebrow">RECENT WORK</p><h2>Practice history</h2></div><button class="text-button" id="clearHistory">Clear history</button></div><div id="historyList" class="history-list"></div></section>
+    <section class="panel data-panel"><div><h3>Keep a backup</h3><p>Export your profile, song setups and practice history as a JSON file.</p></div><div class="button-row"><button class="secondary" id="exportData">Export</button><button class="secondary" id="importData">Import</button><input id="importFile" type="file" accept="application/json" hidden></div></section>
+  </template>
+
+  <dialog id="profileDialog">
+    <form method="dialog" class="dialog-card"><div><p class="eyebrow">VOICE PROFILE</p><h2>Your comfortable range</h2><p>Use notes you can sing cleanly today, without reaching.</p></div><label>Voice type<select id="voiceType"><option>Baritone</option><option>Bass</option><option>Tenor</option><option>Alto</option><option>Mezzo-soprano</option><option>Soprano</option><option>Not sure</option></select></label><div class="two-cols"><label>Lowest comfortable<select id="rangeLow"></select></label><label>Highest comfortable<select id="rangeHigh"></select></label></div><div class="button-row"><button value="cancel" class="secondary">Cancel</button><button value="default" class="primary" id="saveProfile">Save profile</button></div></form>
+  </dialog>
+  <audio id="songAudio" hidden></audio>
+  <script src="app.js"></script>
+</body>
+</html>

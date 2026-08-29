@@ -1,0 +1,9 @@
+{
+  "name": "Vocal Practice Lab",
+  "short_name": "Vocal Lab",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "description": "Private vocal warm-ups, pitch training and song-section practice."
+}
